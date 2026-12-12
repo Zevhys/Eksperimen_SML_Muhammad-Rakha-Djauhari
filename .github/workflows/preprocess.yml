@@ -1,4 +1,4 @@
-# Workflow preprocessing: dijalankan otomatis saat data mentah, skrip, atau dependensi berubah.
+# Workflow preprocessing: berjalan otomatis saat data mentah, skrip, atau dependensi berubah.
 name: Preprocess
 
 on:
