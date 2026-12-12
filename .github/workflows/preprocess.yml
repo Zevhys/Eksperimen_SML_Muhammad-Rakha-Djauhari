@@ -1,0 +1,55 @@
+name: Preprocess
+
+on:
+  push:
+    paths:
+      - "telco_churn_raw/**"
+      - "preprocessing/automate_*.py"
+      - "requirements.txt"
+      - ".github/workflows/preprocess.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  preprocess:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12.7"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt pytest
+
+      - name: Run tests
+        run: pytest -q
+
+      - name: Run preprocessing
+        run: >
+          python preprocessing/automate_Muhammad-Rakha-Djauhari.py
+          --raw telco_churn_raw/Telco-Customer-Churn.csv
+          --out preprocessing/telco_churn_preprocessing
+
+      - name: Upload processed dataset
+        uses: actions/upload-artifact@v7
+        with:
+          name: telco_churn_preprocessing
+          path: preprocessing/telco_churn_preprocessing/
+          if-no-files-found: error
+
+      - name: Commit processed dataset
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add preprocessing/telco_churn_preprocessing
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan pada dataset terproses."
+          else
+            git commit -m "chore: update preprocessed dataset"
+            git push
+          fi
